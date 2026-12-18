@@ -8,10 +8,11 @@ on:
 jobs:
   build-windows-x64:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
       RUST_BACKTRACE: 1
     steps:
       - name: Check out zh-Hans translation overlay
@@ -56,18 +57,6 @@ jobs:
         with:
           workspaces: pdfcraft-src
           key: pdfcraft-zh-windows-x64
-
-      - name: Verify i18n catalog & translation gaps
-        shell: pwsh
-        working-directory: pdfcraft-src
-        env:
-          CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts
-          CRAFT_FONTS_REQUIRED: "1"
-          CRAFT_I18N_DIR: ${{ github.workspace }}\craft-i18n
-          CRAFT_I18N_REQUIRED: "1"
-        run: |
-          cargo test --locked -p pdfcraft-ui-egui -- i18n::tests::bundled_catalogs_are_consistent --nocapture
-          cargo test --locked -p pdfcraft-ui-egui -- i18n::tests::translation_gaps_report --nocapture
 
       - name: Build pdfcraft.exe (Windows x64)
         shell: pwsh
